@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ro" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="ro">
+<title>Foaie de parcurs</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root{ /* dark mode (implicit) */
+  --teal:#2ec4b6; --teal-d:#4fd1c5; --teal-dd:#0b3b38; --teal-l:#163f3c; --teal-ll:#0d1b1a;
+  --orange:#cb4b16; --orange-d:#e0601f; --ink:#d6f1ed; --muted:#86a8a3; --line:#24504c;
+  --ok:#3fbf7f; --bad:#ef6a5a; --card:#122624; --field:#0f2120; --row:#1b3533;
+  --hdr1:#062624; --hdr2:#0e4a45; --hdr3:#1a8c83; --navtxt:#bff3ec; --warnbg:#3a2112; --warnbd:#7a3a17;
+  --okbg:#123a27; --badbg:#3d1a16;
+}
+body.light{
+  --teal:#20b2aa; --teal-d:#137a74; --teal-dd:#0b4f4b; --teal-l:#d9f3f0; --teal-ll:#f1fbfa;
+  --orange:#cb4b16; --orange-d:#a83c10; --ink:#163a37; --muted:#5f7f7b; --line:#bfe3df;
+  --ok:#2a9d5c; --bad:#c0392b; --card:#fff; --field:#fff; --row:#e3f2f0;
+  --hdr1:#0b4f4b; --hdr2:#137a74; --hdr3:#20b2aa; --navtxt:#e6fffc; --warnbg:#fff4ec; --warnbd:#f3c4a8;
+  --okbg:#dff5e8; --badbg:#fbe3e0;
+}
+body{color-scheme:dark}body.light{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--teal-ll);color:var(--ink);font-size:14px}
+header{background:linear-gradient(120deg,var(--hdr1),var(--hdr2) 55%,var(--hdr3));color:#fff;padding:14px 22px 0;position:relative}
+header h1{margin:0 0 10px;font-size:20px;font-weight:600;letter-spacing:.3px}
+header h1 small{font-weight:400;opacity:.8;font-size:13px;margin-left:8px}
+nav{display:flex;gap:4px}
+nav{gap:6px}
+nav button{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);border-bottom:0;color:#fff;padding:9px 18px;border-radius:9px 9px 0 0;cursor:pointer;font-size:14px;font-weight:500;letter-spacing:.2px;position:relative}
+nav button:hover:not(.on){background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
+nav button.on{background:var(--teal);color:#062624;font-weight:700;border-color:var(--teal);padding-top:11px;margin-top:-2px;box-shadow:0 -2px 12px rgba(0,0,0,.3)}
+body.light nav button{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.35)}
+body.light nav button:hover:not(.on){background:rgba(0,0,0,.28)}
+body.light nav button.on{background:#fff;color:var(--teal-dd);border-color:#fff}
+nav button.on::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:9px 9px 0 0;background:var(--orange)}
+main{padding:18px 22px 60px;max-width:1240px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.card h2{margin:0 0 12px;font-size:15px;color:var(--teal-d);font-weight:600}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--field);min-width:0}
+input:focus,select:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--teal-d)}
+button{font:inherit;cursor:pointer;border-radius:6px;padding:7px 14px;border:1px solid var(--teal-d);background:transparent;color:var(--teal-d)}
+button:hover{background:var(--teal-l)}
+button.pri{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+button.pri:hover{background:var(--orange-d)}
+button.tl{background:var(--teal);border-color:var(--teal);color:#062624;font-weight:600}
+button.tl:hover{background:var(--teal-d)}
+button.x{border:0;background:transparent;color:var(--bad);padding:4px 8px;font-size:16px}
+button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%}
+th{background:var(--teal-l);color:var(--teal-d);text-align:left;font-weight:600;font-size:12px;padding:7px 8px}
+.scroll th{position:sticky;top:0;z-index:1}
+td{border-bottom:1px solid var(--row);padding:4px 6px}
+td input,td select{width:100%;padding:5px 7px}
+.num{text-align:right}
+.tot{display:flex;gap:12px 24px;align-items:center;margin-top:12px;font-size:15px;flex-wrap:wrap}
+.tot button,.pill,.tot span{white-space:nowrap}
+.pill{padding:4px 12px;border-radius:20px;font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.warn{background:var(--warnbg);border:1px solid var(--warnbd);color:var(--orange-d);border-radius:8px;padding:8px 12px;margin-top:10px}
+.msg{position:fixed;right:20px;bottom:44px;background:var(--hdr2);color:#fff;padding:10px 16px;border-radius:8px;display:none;max-width:460px;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:9}
+.msg.err{background:var(--bad)}
+.scroll{max-height:520px;overflow:auto;border:1px solid var(--row);border-radius:6px}
+.muted{color:var(--muted);font-size:12px}
+.src-osrm{color:var(--ok)}.src-manual{color:var(--teal-d);font-weight:600}.src-estimat{color:var(--orange)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--hdr1);color:var(--navtxt);border-top:1px solid var(--line);font-size:12px;padding:6px 22px;display:flex;justify-content:space-between}
+footer b{color:var(--orange-d);letter-spacing:1px}
+#limba{position:absolute;right:70px;top:14px}
+.limba{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden}
+.limba button{border:0;border-radius:0;background:transparent;color:inherit;padding:4px 10px;font-size:12px;font-weight:600}
+#limba button{color:#fff}
+.limba button.on{background:var(--orange);color:#fff}
+.limba button:hover:not(.on){background:rgba(127,127,127,.2)}
+#tema{position:absolute;right:22px;top:14px;border-color:rgba(255,255,255,.5);color:#fff;padding:4px 10px}
+#tema:hover{background:rgba(255,255,255,.12)}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.6)}
+body.light input[type=date]::-webkit-calendar-picker-indicator{filter:none}
+a{color:var(--teal-d)}
+.grow{flex:1}
+.modal{position:fixed;inset:0;background:rgba(3,15,14,.72);display:flex;align-items:center;justify-content:center;z-index:20}
+.mcard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--orange);border-radius:12px;padding:22px 24px;width:min(640px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mcard h2{margin:0 0 6px;color:var(--teal-d);font-size:18px}
+.sep{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;user-select:none}
+.sw{position:relative;width:74px;height:30px;border-radius:15px;background:var(--teal-l);border:1px solid var(--line);cursor:pointer;display:inline-block}
+.sw b{position:absolute;top:2px;left:2px;width:34px;height:24px;border-radius:12px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;transition:left .18s}
+.sw.punct b{left:36px}
+.sw i{position:absolute;top:0;bottom:0;width:36px;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--muted);font-size:18px;font-weight:700}
+.sw i.v{left:2px}.sw i.p{right:2px}
+.foaie{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.foaie h3{margin:0 0 8px;font-size:15px;color:var(--orange-d)}
+.foaie h3 span{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+input.bad{border-color:var(--bad);outline-color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div id="limba" class="limba" data-nt title="Limba / Language"><button data-l="ro" class="on" onclick="setLimba('ro')">RO</button><button data-l="en" onclick="setLimba('en')">EN</button></div>
+  <button id="tema" title="Schimba tema" onclick="tema()">☀</button>
+  <h1><img src="/favicon.png" alt="" style="width:26px;height:26px;vertical-align:-6px;margin-right:8px">Foaie de parcurs <small id="subtitlu" data-nt></small></h1>
+  <nav id="nav">
+    <button data-t="gen" class="on">Generare</button>
+    <button data-t="mas">Masini</button>
+    <button data-t="sco">Scopuri</button>
+    <button data-t="age">Locatii</button>
+    <button data-t="dis">Distante</button>
+    <button data-t="set">Setari</button>
+  </nav>
+</header>
+<main>
+
+<section id="gen" class="on">
+  <div class="card">
+    <h2>1. Date foaie</h2>
+    <div class="row">
+      <label>Luna<select id="gLuna"></select></label>
+      <label>Anul<input id="gAn" type="number" style="width:90px"></label>
+      <label>Scopul deplasarii<select id="gScop" style="min-width:260px"></select></label>
+    </div>
+    <p class="muted" id="gInfo"></p>
+  </div>
+
+  <div class="card">
+    <h2>2. Bonuri de alimentare (E10 total litri · F10 litri si data · G10 valoare)</h2>
+    <table id="tBonuri"><thead><tr><th style="width:150px">Litri</th><th style="width:190px">Data alimentarii (zz.ll.aaaa)</th><th style="width:170px">Valoare bon (lei)</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="row" style="margin-top:10px">
+      <button onclick="addBon()">+ Adauga bon</button>
+      <button onclick="golesteBonuri()" title="Sterge toate bonurile introduse">Goleste bonurile</button>
+      <div class="grow"></div>
+      <div class="tot"><span>Total litri: <b id="bLitri">0</b></span><span>Km posibili (E22): <b id="bKm">0</b></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Deplasari</h2>
+    <div class="row">
+      <label id="lMasina">Masina<select id="gMasina" style="min-width:280px"></select></label>
+      <span id="masinaUnica" class="muted" style="align-self:center"></span>
+      <button class="pri" onclick="genereaza()">Genereaza foaia de parcurs</button>
+      <button onclick="genereaza()" id="btnReg" disabled>Alta varianta</button>
+    </div>
+    <div class="row" style="margin-top:12px;align-items:center">
+      <span class="sep">Separator zecimal (Excel coloanele D, E, F, G si copiere):
+        <span class="sw" id="sepSw" onclick="schimbaSep()" title="Comuta intre virgula si punct"><i class="v">,</i><i class="p">.</i><b id="sepKnob">,</b></span>
+        <span id="sepTxt" class="muted"></span></span>
+    </div>
+    <p class="muted">Daca bonurile sunt din luni diferite, se genereaza cate o foaie separata pentru fiecare luna (dupa data bonului).</p>
+    <div id="planuri"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Salvare in Excel</h2>
+    <div class="row">
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="radio" name="mod" value="adauga" checked> Adauga fila noua in registrul meu</label>
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="radio" name="mod" value="nou"> Creeaza fisier nou</label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="grow">Fisier Excel<input id="sFisier" placeholder="C:\...\Foi de parcurs.xlsx"></label>
+      <button onclick="alegeFisier()">Alege...</button>
+      <label id="lModel">Fila model (aspect)<select id="sModel" style="min-width:180px"></select></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="pri" onclick="salveaza()">Salveaza in Excel</button>
+      <button id="btnDeschide" onclick="deschide()" style="display:none">Deschide fisierul</button>
+      <span class="muted">La adaugare se face automat o copie „- backup.xlsx” langa fisier.</span>
+    </div>
+  </div>
+</section>
+
+<section id="mas">
+  <div class="card">
+    <h2>Masini (datele din C3–C8 si consumul pentru E22)</h2>
+    <div class="scroll"><table id="tMasini"><thead><tr>
+      <th>Nume sofer (C3)</th><th style="width:100px">Valoare card (C4)</th><th style="width:120px">Nr. inmatriculare (C5)</th><th style="width:150px">Categorie (optional)</th><th style="width:160px">Combustibil (C6)</th><th style="width:90px">Consum L/100</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button onclick="addMasina()">+ Adauga masina</button><button class="tl" onclick="saveMasini()">Salveaza</button>
+    <span class="muted">C7 (luna/anul) se completeaza automat din luna aleasa la generare. C8 (orasul) se seteaza o singura data, in fila „Distante”. Categorie = tipul vehiculului din talon (ex. Autoturism), apare in C5 dupa numar; optional.</span></div>
+  </div>
+</section>
+
+<section id="sco">
+  <div class="card">
+    <h2>Scopul deplasarii</h2>
+    <table id="tScop"><thead><tr><th style="width:80px">Implicit</th><th>Text</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="row" style="margin-top:10px"><button onclick="addScop()">+ Adauga scop</button><button class="tl" onclick="saveScop()">Salveaza</button></div>
+  </div>
+</section>
+
+<section id="age">
+  <div class="card">
+    <h2><span id="locTitlu" data-nt></span> <span class="muted" id="aCount"></span></h2>
+    <div class="row" style="margin-bottom:10px">
+      <label class="grow">Cauta<input id="aFiltru" placeholder="localitate, judet sau adresa" oninput="renderAg()"></label>
+      <button onclick="addAg()">+ Adauga locatie</button>
+      <button onclick="importAg()">Importa CSV...</button>
+      <button onclick="exportAg()">Exporta CSV...</button>
+      <button class="tl" onclick="saveAg()">Salveaza</button>
+    </div>
+    <div class="scroll"><table id="tAg"><thead><tr><th style="width:60px">Activa</th><th style="width:150px">Judet</th><th style="width:200px">Localitate</th><th>Adresa</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="muted"><span id="locNota" data-nt></span> <span>CSV cu separator „;” si antetul: judet;localitate;adresa;lat;lon (lat si lon sunt optionale). Locatiile inactive nu sunt folosite la generare.</span></p>
+  </div>
+</section>
+
+<section id="dis">
+  <div class="card">
+    <h2>Distante rutiere fata de orasul de activitate</h2>
+    <div class="row">
+      <label>Oras de baza (C8, de aici pleaca deplasarile)<input id="dOras" list="dlOrase" placeholder="ex. Cluj-Napoca sau London, UK" style="min-width:260px" onkeydown="if(event.key==='Enter')schimbaOras()"></label>
+      <button class="pri" onclick="schimbaOras()" id="btnOras">Schimba orasul</button>
+      <button class="tl" onclick="calcOSRM()" id="btnOSRM">Recalculeaza distantele (OSRM)</button>
+      <span class="muted grow">Km rutieri reali, prin serverul public OpenStreetMap (OSRM). E nevoie de internet; se salveaza in baza de date.<br>Poti suprascrie manual orice distanta (ex. dupa <a href="#" onclick="link('https://www.distanta-rutiera.ro/');return false">distanta-rutiera.ro</a>).</span>
+    </div>
+    <p class="muted" id="dInfo"></p>
+    <div class="scroll"><table id="tDist"><thead><tr><th>Localitate</th><th style="width:80px">Locatii</th><th style="width:110px" class="num">Km (un sens)</th><th style="width:100px">Sursa</th><th style="width:150px">Km manual</th><th style="width:90px"></th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section id="set">
+  <div class="card">
+    <h2>Setari generare</h2>
+    <div class="row">
+      <label>Km in plus pentru fiecare locatie suplimentara din acelasi oras<input id="sKmAg" type="number" step="1" style="width:120px"></label>
+      <label>Numar maxim deplasari in alte localitati<input id="sMax" type="number" style="width:120px"></label>
+      <label>Deplasare locala (in orasul de baza) min km<input id="sLMin" type="number" style="width:120px"></label>
+      <label>max km<input id="sLMax" type="number" style="width:120px"></label>
+      <label>Distanta maxima (km, un sens; 0 = fara limita)<input id="sDMax" type="number" style="width:120px"></label>
+      <label>Tara pentru cautarea oraselor (cod: ro, hu, md, de...; gol = oricare)<input id="sTara" style="width:120px" maxlength="20"></label>
+      <label>Format luna/anul in C7<select id="sC7"><option value="luna">Septembrie 2025 (text)</option><option value="data">01.09.2025 (zi.luna.an, text)</option><option value="excel">data Excel, ca in fila model</option></select></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="sWk"> Permite deplasari in weekend / sarbatori</label>
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="sSarb"> Tine cont de sarbatorile legale din Romania</label>
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="sCirc"> Permite trasee cu 2 localitati (ex. Baia Mare - Miercurea Ciuc - Odorheiu Secuiesc - Baia Mare)</label>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="tl" onclick="saveSet()">Salveaza setarile</button></div>
+    <p class="muted" id="setInfo"></p>
+  </div>
+  <div class="card">
+    <h2>Cum se genereaza</h2>
+    <p class="muted" style="font-size:13px;line-height:1.6">Km posibili = total litri / consum × 100 (exact formula din E22). Programul alege o deplasare principala lunga imediat dupa alimentare, apoi alte deplasari dus-intors catre localitati cu locatii (evitand pe cat posibil localitatile din ultimele 2 luni). Daca intr-o localitate sunt mai multe locatii, adauga km in plus (ex. 5, 10, 15) pentru drumul intre ele. Restul pana la total se completeaza cu deplasari locale intre locatiile din orasul de baza, astfel incat D22 = E22 la virgula. Zilele sunt zile lucratoare, dupa data primului bon. Bonurile din luni diferite produc foi separate, cate una pe luna, fiecare cu km din litrii ei. Poti modifica orice rand inainte de salvare.</p>
+  </div>
+</section>
+</main>
+<div class="msg" id="msg"></div>
+<datalist id="dlOrase"></datalist>
+<div id="bv" class="modal" style="display:none"><div class="mcard">
+  <div class="limba" data-nt style="float:right;border-color:var(--line)"><button data-l="ro" class="on" onclick="setLimba('ro')">RO</button><button data-l="en" onclick="setLimba('en')">EN</button></div>
+  <h2>Bun venit! Hai sa configuram programul</h2>
+  <p class="muted">Datele se salveaza langa program si le poti modifica oricand: orasul din fila „Distante”, masinile din fila „Masini”.</p>
+  <div class="row">
+    <label class="grow">Orasul tau de activitate (C8)<input id="bvOras" list="dlOrase" placeholder="ex. Baia Mare sau London, UK"></label>
+  </div>
+  <h3 style="margin:16px 0 8px;font-size:14px;color:var(--teal-d)">Prima masina</h3>
+  <div class="row">
+    <label class="grow">Nume sofer (C3)<input id="bvSofer"></label>
+    <label>Valoare card (C4)<input id="bvCard" placeholder="ex. 500" style="width:110px"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label>Nr. inmatriculare (C5)<input id="bvNr" style="width:140px" oninput="this.value=this.value.toUpperCase()"></label>
+    <label>Categorie (optional)<select id="bvCat" style="width:150px"></select></label>
+    <label>Combustibil (C6)<select id="bvComb" style="width:150px"></select></label>
+    <label>Consum L/100 km<input id="bvCons" placeholder="ex. 7,5" style="width:90px"></label>
+  </div>
+  <p class="muted" style="margin:8px 0 0">Categorie = tipul vehiculului din certificatul de inmatriculare (talon), ex. Autoturism. Apare in C5 dupa numar: „MM12ABC / Autoturism”. Daca firma nu o cere, lasa gol.</p>
+  <div class="row" style="margin-top:18px;justify-content:flex-end">
+    <button class="pri" onclick="salveazaBunVenit()" id="bvBtn">Salveaza si incepe</button>
+  </div>
+</div></div>
+<footer><span>Foaie de parcurs · baza de date: <span id="fDb"></span></span><span>made by <b>REDAOT</b></span></footer>
+
+<script src="/i18n.js"></script>
+<script>
+let D={masini:[],scopuri:[],agentii:[],setari:{},bonuri:{}};
+let bonuri=[], foi=[], ultimulFisier='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
+const f2=n=>(Math.round(n*100)/100).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2});
+function pad(n){return String(n).padStart(2,'0')}
+// accepta 15.12.2026, 15/12/2026, 15-12-2026, 15.12.26, 2026-12-15 -> 15.12.2026
+function dataRO(v){
+  v=String(v??'').trim(); if(!v) return '';
+  let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if(m) return `${pad(m[3])}.${pad(m[2])}.${m[1]}`;
+  m=v.match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{2}|\d{4})$/);
+  if(m){let y=+m[3]; if(y<100) y+=2000; const d=new Date(y,m[2]-1,+m[1]); if(d.getDate()==+m[1]&&d.getMonth()==m[2]-1) return `${pad(m[1])}.${pad(m[2])}.${y}`}
+  return null;
+}
+function lunaDin(v){const r=dataRO(v); if(!r) return null; const [d,l,a]=r.split('.'); return [+a,+l]}
+const LUNI=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+
+function toast(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',err?7000:3500)}
+async function api(u,body){
+  const r=await fetch(u,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.eroare||('Eroare '+r.status));
+  return j;
+}
+function link(u){api('/api/link',{URL:u})}
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  if(b.dataset.t==='dis') loadDist();
+});
+
+async function load(){
+  D=await api('/api/db');
+  if((D.setari||{}).limba&&D.setari.limba!==LIMBA) setLimba(D.setari.limba,false);
+  aplicaBrand();
+  D.masini=D.masini||[];D.scopuri=D.scopuri||[];D.agentii=D.agentii||[];D.bonuri=D.bonuri||{};D.setari=D.setari||{};
+  $('fDb').textContent=D.fisierDate;
+  renderAll();
+}
+function renderAll(){
+  // generare
+  const gm=$('gMasina'), prev=gm.value;
+  gm.innerHTML=D.masini.map(m=>`<option value="${m.id}">${esc(m.nrInmatriculare)} · ${esc(m.sofer)}</option>`).join('');
+  const multe=D.masini.length>1;
+  $('lMasina').style.display=multe?'':'none';
+  const m1=D.masini[0]; $('masinaUnica').textContent=!multe&&m1?`Masina: ${m1.nrInmatriculare} · ${m1.sofer}`:'';
+  if(prev) gm.value=prev;
+  const gs=$('gScop'), ps=gs.value;
+  gs.innerHTML=D.scopuri.map(s=>`<option ${s.implicit?'selected':''}>${esc(s.text)}</option>`).join('');
+  if(ps && D.scopuri.some(s=>s.text===ps)) gs.value=ps;
+  renderMas();renderScop();renderAg();renderSet();renderSep();
+  if(document.activeElement!==$('dOras')) $('dOras').value=oras();
+  $('dlOrase').innerHTML=[...new Set(D.agentii.map(a=>a.localitate))].sort().map(l=>`<option value="${esc(l)}">`).join('');
+  if(!D.masini.length||!oras()) bunVenit();
+  onMasina(false);
+}
+const COMBUSTIBILI=['Motorina','Benzina','Benzina + GPL','GPL','Hibrid (benzina)','Hibrid (motorina)'];
+const CATEGORII=['Autoturism','Autoutilitara','Microbuz','Autocamion','Motocicleta'];
+function optiuni(lista,val,gol){val=val||'';const l=val&&!lista.includes(val)?[...lista,val]:lista;
+  return `<option value="">${gol}</option>`+l.map(x=>`<option value="${esc(x)}" ${x===val?'selected':''}>${esc(x)}</option>`).join('')}
+function aplicaBrand(){const b=D.brand||{},en=LIMBA==='en';
+  $('subtitlu').textContent=(en?b.subtitluEN:b.subtitlu)||'';$('locTitlu').textContent=(en?b.locTitluEN:b.locTitlu)||'';$('locNota').textContent=(en?b.locNotaEN:b.locNota)||''}
+function oras(){return (D.setari&&D.setari.orasBaza)||''}
+function curMasina(){return D.masini.find(m=>m.id==$('gMasina').value)}
+function onMasina(resetBon=true){
+  const m=curMasina();
+  $('gInfo').textContent=m?`C3: ${m.sofer} · C4: ${m.valoareCard} · C5: ${m.nrInmatriculare}${m.categorie?' / '+m.categorie:''} · C6: ${m.combustibil} · C8: ${oras()||'(seteaza orasul in fila Distante)'} · consum ${m.consum} L/100km`:'Adauga o masina in fila „Masini”.';
+  if(m&&m.fisier&&!$('sFisier').value){$('sFisier').value=m.fisier;loadFoi()}
+  if(resetBon) loadBonuri();
+  updBon();
+}
+function key(){return `${$('gMasina').value}|${$('gAn').value}-${String($('gLuna').value).padStart(2,'0')}`}
+function loadBonuri(){
+  const b=D.bonuri[key()];
+  bonuri=b?b.map(x=>({litri:x.litri?String(x.litri).replace('.',','):'',data:dataRO(x.data)||x.data||'',valoare:x.valoare?String(x.valoare).replace('.',','):''})):[{litri:'',data:'',valoare:''}];
+  renderBon();
+}
+function renderBon(){
+  $('tBonuri').tBodies[0].innerHTML=bonuri.map((b,i)=>`<tr>
+   <td><input value="${esc(b.litri)}" oninput="bonuri[${i}].litri=this.value;updBon()" placeholder="ex. 52,07"></td>
+   <td><input value="${esc(b.data)}" placeholder="ex. ${azi()}" oninput="bonuri[${i}].data=this.value;updBon()" onblur="const r=dataRO(this.value);this.classList.toggle('bad',r===null);if(r){this.value=r;bonuri[${i}].data=r};updBon()"></td>
+   <td><input value="${esc(b.valoare)}" oninput="bonuri[${i}].valoare=this.value" placeholder="ex. 401,98"></td>
+   <td><button class="x" title="Sterge" onclick="bonuri.splice(${i},1);renderBon();updBon()">×</button></td></tr>`).join('');
+}
+function azi(){const d=new Date();return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`}
+function bunVenit(){
+  if($('bv').style.display!=='none') return;
+  $('bvOras').value=oras();
+  const m=D.masini[0];
+  if(m){$('bvSofer').value=m.sofer;$('bvCard').value=m.valoareCard?String(m.valoareCard).replace('.',','):'';$('bvNr').value=m.nrInmatriculare;$('bvCons').value=m.consum?String(m.consum).replace('.',','):''}
+  $('bvCat').innerHTML=optiuni(CATEGORII,m?m.categorie:'','—'); $('bvComb').innerHTML=optiuni(COMBUSTIBILI,m?m.combustibil:'','— alege —');
+  $('bv').style.display='flex'; setTimeout(()=>$(oras()?'bvSofer':'bvOras').focus(),50);
+}
+async function salveazaBunVenit(){
+  const o=$('bvOras').value.trim(), nrI=$('bvNr').value.trim(), cons=num($('bvCons').value);
+  if(!o) return toast('Scrie orasul',1);
+  const e=lipsaMasina({sofer:$('bvSofer').value,valoareCard:$('bvCard').value,nrInmatriculare:nrI,combustibil:$('bvComb').value,consum:cons});
+  if(e) return toast(e,1);
+  const b=$('bvBtn');b.disabled=true;b.textContent='Se salveaza si se calculeaza distantele...';
+  try{
+    const m={id:D.masini[0]?D.masini[0].id:0,sofer:$('bvSofer').value.trim(),valoareCard:num($('bvCard').value),nrInmatriculare:nrI,categorie:$('bvCat').value.trim(),combustibil:$('bvComb').value.trim(),oras:o,consum:cons};
+    const lista=D.masini.length?D.masini.map((x,i)=>i===0?m:x):[m];
+    await api('/api/save/masini',lista);
+    $('bv').style.display='none';
+    if(!(await schimbaOras(o))){await load();}
+  }catch(e){toast(e.message,1)}
+  finally{b.disabled=false;b.textContent='Salveaza si incepe'}
+}
+function golesteBonuri(){
+  if(bonuri.some(b=>String(b.litri).trim()||String(b.data).trim()||String(b.valoare).trim()) && !confirm('Stergi toate bonurile introduse?')) return;
+  bonuri=[{litri:'',data:'',valoare:''}]; D.bonuri[key()]=[]; foi=[]; renderBon(); renderPlan(); updBon();
+  toast('Bonurile au fost golite');
+}
+function addBon(){bonuri.push({litri:'',data:'',valoare:''});renderBon()}
+function kmDin(L){const m=curMasina();return m&&m.consum>0?Math.round(L/m.consum*100*100)/100:0}
+function grupe(){ // litri pe luna (dupa data bonului)
+  const g={};
+  for(const b of bonuri){const L=num(b.litri); if(L<=0) continue;
+    const ll=lunaDin(b.data)||[+$('gAn').value,+$('gLuna').value]; const k=ll[0]*100+ll[1];
+    g[k]=(g[k]||0)+L}
+  return Object.keys(g).sort().map(k=>({an:Math.floor(k/100),luna:k%100,L:g[k],km:kmDin(g[k])}));
+}
+function updBon(){
+  const g=grupe(), L=g.reduce((s,x)=>s+x.L,0);
+  $('bLitri').textContent=f2(L);
+  $('bKm').innerHTML=g.length>1?g.map(x=>`${LUNI[x.luna-1]} ${x.an}: ${f2(x.km)}`).join(' · '):f2(kmDin(L));
+}
+const bonJSON=()=>bonuri.map(b=>({litri:num(b.litri),data:dataRO(b.data)||b.data,valoare:num(b.valoare)}));
+
+async function genereaza(){
+  const m=curMasina(); if(!m) return toast('Adauga intai o masina',1);
+  const rau=bonuri.find(b=>num(b.litri)>0&&String(b.data).trim()&&dataRO(b.data)===null);
+  if(rau) return toast(`Data "${rau.data}" nu e valida. Scrie zz.ll.aaaa, ex. ${azi()}`,1);
+  try{
+    const r=await api('/api/genereaza',{masinaId:m.id,an:+$('gAn').value,luna:+$('gLuna').value,scop:$('gScop').value,bonuri:bonJSON()});
+    foi=r.foi; D.bonuri[key()]=bonJSON();
+    $('btnReg').disabled=false;
+    renderPlan();
+    if(foi.length>1) toast(`Am generat ${foi.length} foi separate: `+foi.map(f=>LUNI[f.luna-1]+' '+f.an).join(', '));
+  }catch(e){toast(e.message,1)}
+}
+function renderPlan(){
+  $('planuri').innerHTML=foi.map((f,k)=>`<div class="foaie">
+   <h3>${LUNI[f.luna-1]} ${f.an}<span>${f2(f.plan.litri)} L · ${f.bonuri.length} bon${f.bonuri.length>1?'uri':''}</span></h3>
+   ${(f.plan.avertizari||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join('')}
+   <table style="margin-top:8px"><thead><tr><th style="width:120px">Data</th><th>Locul deplasarii (traseul)</th><th style="width:280px">Scopul deplasarii</th><th style="width:110px">KM parcursi</th><th></th></tr></thead><tbody>
+   ${f.plan.randuri.map((r,i)=>`<tr>
+   <td><input value="${esc(r.data)}" oninput="foi[${k}].plan.randuri[${i}].data=this.value" onblur="const v=dataRO(this.value);this.classList.toggle('bad',v===null);if(v){this.value=v;foi[${k}].plan.randuri[${i}].data=v}"></td>
+   <td><input value="${esc(r.traseu)}" oninput="foi[${k}].plan.randuri[${i}].traseu=this.value"></td>
+   <td><input value="${esc(r.scop)}" list="dlScop" oninput="foi[${k}].plan.randuri[${i}].scop=this.value"></td>
+   <td><input class="num" value="${String(r.km).replace('.',',')}" oninput="foi[${k}].plan.randuri[${i}].km=num(this.value);updTot()"></td>
+   <td><button class="x" onclick="foi[${k}].plan.randuri.splice(${i},1);renderPlan()">×</button></td></tr>`).join('')}
+   </tbody></table>
+   <div class="tot"><button onclick="addRand(${k})">+ Rand manual</button><button class="tl" onclick="copiaza(${k},'C')" title="Lipesti in Google Sheets in celula C3">Copiaza C3:C8</button><button class="tl" onclick="copiaza(${k},'AD')" title="Lipesti in Google Sheets in celula A10">Copiaza A10:D21</button><button class="tl" onclick="copiaza(${k},'EG')" title="Lipesti in Google Sheets in celula E10">Copiaza E10:G10</button><span>Total KM parcursi (D22): <b id="pTot${k}"></b></span><span>Total km posibil (E22): <b>${f2(f.plan.tintaKm)}</b></span><span id="pStare${k}"></span></div>
+  </div>`).join('')+`<datalist id="dlScop">${D.scopuri.map(s=>`<option value="${esc(s.text)}">`).join('')}</datalist>`;
+  updTot();
+}
+function addRand(k){
+  const m=curMasina(), f=foi[k];
+  if(f.plan.randuri.length>=12) return toast('Foaia are doar 12 randuri (10–21)',1);
+  f.plan.randuri.push({data:`01.${pad(f.luna)}.${f.an}`,traseu:oras()?oras()+' - '+oras():'',scop:$('gScop').value,km:0});renderPlan();
+}
+const totFoaie=f=>f.plan.randuri.reduce((s,r)=>s+num(r.km),0);
+function updTot(){
+  foi.forEach((f,k)=>{const t=totFoaie(f), ok=Math.abs(t-f.plan.tintaKm)<0.005;
+    $('pTot'+k).textContent=f2(t);
+    $('pStare'+k).innerHTML=`<span class="pill ${ok?'ok':'bad'}">${ok?'D22 = E22 ✓':'Diferenta: '+f2(f.plan.tintaKm-t)+' km'}</span>`});
+}
+
+// ---- separator zecimal + copiere pentru Google Sheets
+function sep(){return (D.setari&&D.setari.separatorZecimal==='.')?'.':','}
+function renderSep(){const p=sep()==='.';$('sepSw').classList.toggle('punct',p);$('sepKnob').textContent=sep();
+  $('sepTxt').textContent=p?'punct (ex. 26.89) – numere Excel obisnuite, Google Sheets in engleza':'virgula (ex. 26,89) – D si E scrise cu virgula in Excel; Google Sheets in romana'}
+async function schimbaSep(){D.setari.separatorZecimal=sep()==='.'?',':'.';renderSep();
+  try{await api('/api/save/setari',D.setari);toast('Separator zecimal: „'+sep()+'”')}catch(e){toast(e.message,1)}}
+function nr(n){return String(Math.round(num(n)*100)/100).replace('.',sep())}
+function celTSV(v){v=String(v??'');return /[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+async function copiaza(k,ce){
+  const f=foi[k]; let txt;
+  if(ce==='C'){
+    const m=curMasina(), fc=D.setari.formatC7||'luna';
+    const c7=fc==='data'?`01.${pad(f.luna)}.${f.an}`:`${LUNI[f.luna-1]} ${f.an}`;
+    txt=[m.sofer,nr(m.valoareCard),m.nrInmatriculare+(m.categorie?' / '+m.categorie:''),m.combustibil,c7,oras()].map(celTSV).join('\n');
+  }else if(ce==='AD'){
+    const rows=[];for(let i=0;i<12;i++){const r=f.plan.randuri[i];rows.push(r?[r.data,r.traseu,r.scop,nr(r.km)].map(celTSV).join('\t'):'\t\t\t')}
+    txt=rows.join('\n');
+  }else{
+    const b=f.bonuri.filter(x=>num(x.litri)>0);
+    const L=b.reduce((s,x)=>s+num(x.litri),0);
+    const F=b.map(x=>nr(x.litri)+' L\n'+(dataRO(x.data)||x.data)).join('\n\n');
+    const G=b.map(x=>num(x.valoare).toFixed(2).replace('.',sep())).join('\n\n\n')+'\n';
+    txt=[nr(L),F,G].map(celTSV).join('\t');
+  }
+  try{await navigator.clipboard.writeText(txt)}catch(e){
+    const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+  toast(ce==='C'?`Copiat antetul (C3:C8). In Google Sheets click pe C3 si Ctrl+V.`:ce==='AD'?`Copiat ${LUNI[f.luna-1]} ${f.an}: deplasarile. In Google Sheets click pe A10 si Ctrl+V.`:`Copiat ${LUNI[f.luna-1]} ${f.an}: bonurile. In Google Sheets click pe E10 si Ctrl+V.`);
+}
+function mod(){return document.querySelector('input[name=mod]:checked').value}
+document.querySelectorAll('input[name=mod]').forEach(r=>r.onchange=()=>{$('lModel').style.display=mod()==='nou'?'none':'';});
+async function alegeFisier(){
+  try{
+    const n=mod()==='nou'?`Foaie parcurs ${LUNI[$('gLuna').value-1]} ${$('gAn').value}.xlsx`:$('sFisier').value;
+    const r=await api('/api/alege',{tip:mod()==='nou'?'save':'open',nume:n});
+    if(r.cale){$('sFisier').value=r.cale;loadFoi()}
+  }catch(e){toast(e.message,1)}
+}
+$('sFisier').addEventListener('change',loadFoi);
+async function loadFoi(){
+  const c=$('sFisier').value.trim(); if(!c||mod()==='nou') return;
+  try{const l=await api('/api/foi?cale='+encodeURIComponent(c));
+    $('sModel').innerHTML=l.map(x=>`<option>${esc(x)}</option>`).join('');
+    const pref=['August 2025','Iulie 2025'].find(x=>l.includes(x));$('sModel').value=pref||l[l.length-1];
+  }catch(e){$('sModel').innerHTML='';toast('Nu pot citi fisierul: '+e.message,1)}
+}
+async function salveaza(){
+  const m=curMasina(); if(!m||!foi.length) return toast('Genereaza intai foaia',1);
+  const dif=foi.filter(f=>Math.abs(totFoaie(f)-f.plan.tintaKm)>=0.005).map(f=>LUNI[f.luna-1]+' '+f.an);
+  if(dif.length && !confirm('La '+dif.join(', ')+' totalul km (D22) nu este egal cu km posibili (E22). Salvezi oricum?')) return;
+  let suprascrie=false;
+  if(mod()!=='nou'){
+    try{
+      const exist=await api('/api/foi?cale='+encodeURIComponent($('sFisier').value.trim()));
+      const lc=exist.map(x=>x.trim().toLowerCase());
+      const dubluri=foi.map(f=>LUNI[f.luna-1]+' '+f.an).filter(n=>lc.includes(n.toLowerCase()));
+      if(dubluri.length){
+        const mult=dubluri.length>1;
+        suprascrie=confirm(`${mult?'Filele':'Fila'} ${dubluri.map(n=>'„'+n+'”').join(', ')} ${mult?'exista':'exista'} deja in fisier.\n\nOK = ${mult?'le':'o'} suprascriu (se pastreaza o copie „- backup.xlsx”)\nCancel = ${mult?'le':'o'} adaug separat, ca „${dubluri[0]} (2)”`);
+      }
+    }catch(e){return toast('Nu pot citi fisierul: '+e.message,1)}
+  }
+  try{
+    const r=await api('/api/salveaza',{masinaId:m.id,mod:mod(),fisier:$('sFisier').value,model:$('sModel').value,foi,suprascrie});
+    ultimulFisier=r.cale;$('btnDeschide').style.display='';
+    toast(`${suprascrie?'Salvat (suprascris)':'Salvat'} ${r.foi.length>1?'filele':'fila'} „${r.foi.join('”, „')}” in ${r.cale}`);
+    if(mod()!=='nou'){m.fisier=r.cale;loadFoi()}
+  }catch(e){toast(e.message,1)}
+}
+function deschide(){api('/api/deschide',{Cale:ultimulFisier})}
+
+// masini
+function renderMas(){
+  $('tMasini').tBodies[0].innerHTML=D.masini.map((m,i)=>`<tr>
+  <td><input value="${esc(m.sofer)}" oninput="D.masini[${i}].sofer=this.value"></td>
+  <td><input value="${m.valoareCard?esc(String(m.valoareCard).replace('.',',')):''}" placeholder="ex. 500" oninput="D.masini[${i}].valoareCard=num(this.value)"></td>
+  <td><input value="${esc(m.nrInmatriculare)}" oninput="D.masini[${i}].nrInmatriculare=this.value.toUpperCase()"></td>
+  <td><select onchange="D.masini[${i}].categorie=this.value">${optiuni(CATEGORII,m.categorie,'—')}</select></td>
+  <td><select onchange="D.masini[${i}].combustibil=this.value">${optiuni(COMBUSTIBILI,m.combustibil,'— alege —')}</select></td>
+  <td><input value="${m.consum?esc(String(m.consum).replace('.',',')):''}" placeholder="ex. 7,5" oninput="D.masini[${i}].consum=num(this.value)"></td>
+  <td><button class="x" onclick="if(confirm('Stergi masina?')){D.masini.splice(${i},1);renderMas()}">×</button></td></tr>`).join('')
+  +`<datalist id="dlLoc">${[...new Set(D.agentii.map(a=>a.localitate))].sort().map(l=>`<option>${esc(l)}`).join('')}</datalist>`;
+}
+function addMasina(){D.masini.push({id:0,sofer:'',valoareCard:0,nrInmatriculare:'',categorie:'',combustibil:'',oras:oras(),consum:0});renderMas()}
+// verifica datele obligatorii ale unei masini; intoarce mesajul de eroare sau ''
+function lipsaMasina(m){
+  const l=[];
+  if(!String(m.sofer||'').trim()) l.push('numele soferului');
+  if(!(num(m.valoareCard)>0)) l.push('valoarea cardului');
+  if(!String(m.nrInmatriculare||'').trim()) l.push('numarul de inmatriculare');
+  if(!String(m.combustibil||'').trim()) l.push('combustibilul');
+  if(!(num(m.consum)>0)) l.push('consumul');
+  return l.length?'Completeaza: '+l.join(', '):'';
+}
+async function saveMasini(){for(const [i,m] of D.masini.entries()){const e=lipsaMasina(m);if(e) return toast(`Masina ${i+1}: ${e}`,1)}try{await api('/api/save/masini',D.masini);await load();toast('Masini salvate')}catch(e){toast(e.message,1)}}
+
+// scopuri
+function renderScop(){
+  $('tScop').tBodies[0].innerHTML=D.scopuri.map((s,i)=>`<tr><td><input type="radio" name="scImp" ${s.implicit?'checked':''} onchange="D.scopuri.forEach((x,j)=>x.implicit=j===${i})"></td>
+  <td><input value="${esc(s.text)}" oninput="D.scopuri[${i}].text=this.value"></td><td><button class="x" onclick="D.scopuri.splice(${i},1);renderScop()">×</button></td></tr>`).join('');
+}
+function addScop(){D.scopuri.push({text:'',implicit:D.scopuri.length===0});renderScop()}
+async function saveScop(){try{D.scopuri=D.scopuri.filter(s=>s.text.trim());await api('/api/save/scopuri',D.scopuri);await load();toast('Scopuri salvate')}catch(e){toast(e.message,1)}}
+
+// agentii
+function renderAg(){
+  const f=($('aFiltru').value||'').toLowerCase();
+  const rows=D.agentii.map((a,i)=>[a,i]).filter(([a])=>!f||(a.judet+' '+a.localitate+' '+a.adresa).toLowerCase().includes(f));
+  $('aCount').textContent=`(${D.agentii.filter(a=>a.activ).length} active din ${D.agentii.length}, ${new Set(D.agentii.filter(a=>a.activ).map(a=>a.localitate)).size} localitati)`;
+  $('tAg').tBodies[0].innerHTML=rows.map(([a,i])=>`<tr><td><input type="checkbox" ${a.activ?'checked':''} onchange="D.agentii[${i}].activ=this.checked"></td>
+  <td><input value="${esc(a.judet)}" oninput="D.agentii[${i}].judet=this.value"></td>
+  <td><input value="${esc(a.localitate)}" oninput="D.agentii[${i}].localitate=this.value"></td>
+  <td><input value="${esc(a.adresa)}" oninput="D.agentii[${i}].adresa=this.value"></td>
+  <td><button class="x" onclick="D.agentii.splice(${i},1);renderAg()">×</button></td></tr>`).join('');
+}
+function addAg(){D.agentii.unshift({id:0,judet:'',localitate:'',adresa:'',activ:true});$('aFiltru').value='';renderAg()}
+async function saveAg(){try{D.agentii=D.agentii.filter(a=>a.localitate.trim());await api('/api/save/agentii',D.agentii);await load();toast('Locatii salvate')}catch(e){toast(e.message,1)}}
+async function exportAg(){
+  try{const r=await api('/api/alege',{tip:'save',nume:'locatii.csv',filtru:'CSV (*.csv)|*.csv'});if(!r.cale)return;
+    const j=await api('/api/agentii/export',{cale:r.cale});toast(`Exportate ${j.exportate} locatii in ${j.cale}`)}catch(e){toast(e.message,1)}
+}
+async function importAg(){
+  try{const r=await api('/api/alege',{tip:'open',filtru:'CSV (*.csv;*.txt)|*.csv;*.txt'});if(!r.cale)return;
+    const inl=confirm('Inlocuiesti lista actuala de locatii? (OK = inlocuieste, Cancel = adauga la lista)');
+    const j=await api('/api/agentii/import',{cale:r.cale,inlocuieste:inl});await load();toast(`Importate ${j.importate} locatii`)}catch(e){toast(e.message,1)}
+}
+
+// distante
+async function loadDist(){
+  const o=oras(); if(!o){$('tDist').tBodies[0].innerHTML='';$('dInfo').textContent='Scrie orasul de baza si apasa „Schimba orasul”.';return}
+  const r=await api('/api/distante?oras='+encodeURIComponent(o));
+  const rows=r.randuri||[];
+  const est=rows.filter(x=>x.sursa==='estimat').length;
+  $('dInfo').textContent=(r.loc?`Pe harta: ${r.loc} · `:'')+`${o}: ${r.agentiiLocale||0} locatii in oras · ${rows.length} alte localitati cu locatii` + (est?` · ${est} distante doar estimate – apasa „Recalculeaza distantele (OSRM)”`:'');
+  $('tDist').tBodies[0].innerHTML=rows.map(x=>`<tr><td>${esc(x.localitate)}</td><td>${x.agentii}</td><td class="num">${x.km<0?'?':f2(x.km)}</td>
+  <td class="src-${x.sursa}">${x.sursa}</td>
+  <td><input placeholder="km" onchange="manual('${esc(o)}','${esc(x.localitate)}',this.value)"></td>
+  <td><a href="#" onclick="link('https://www.google.com/maps/dir/'+encodeURIComponent('${esc(o)}, Romania')+'/'+encodeURIComponent('${esc(x.localitate)}, Romania'));return false">verifica</a></td></tr>`).join('');
+}
+async function manual(a,b,km){try{await api('/api/distante/manual',{A:a,B:b,Km:km});toast(km?`Distanta ${a} – ${b} = ${km} km (manual)`:'Distanta manuala stearsa');loadDist()}catch(e){toast(e.message,1)}}
+async function schimbaOras(nou){
+  const o=(nou??$('dOras').value).trim(); if(!o) return toast('Scrie numele orasului',1);
+  const b=$('btnOras');b.disabled=true;b.textContent='Se actualizeaza...';
+  try{
+    const r=await api('/api/oras',{Oras:o});
+    D.setari.orasBaza=r.oras; $('dOras').value=r.oras; await load(); loadDist();
+    toast(`Oras de baza: ${r.oras}. `+(r.loc?`Pe harta: ${r.loc}. `:'')+(r.calculate?`Distante actualizate prin OSRM (${r.calculate}).`:'')+(r.mesaj?' '+r.mesaj:''),!!r.mesaj&&!r.calculate);
+    return true;
+  }catch(e){toast(e.message,1);return false}
+  finally{b.disabled=false;b.textContent='Schimba orasul'}
+}
+async function calcOSRM(){
+  const b=$('btnOSRM');b.disabled=true;b.textContent='Se calculeaza...';
+  try{const r=await api('/api/distante/osrm',{Oras:oras()});toast(`Calculate ${r.calculate} distante rutiere`+(r.mesaj?' · '+r.mesaj:''),!!r.mesaj);loadDist()}
+  catch(e){toast(e.message,1)}finally{b.disabled=false;b.textContent='Calculeaza distantele (OSRM)'}
+}
+
+// setari
+function renderSet(){const s=D.setari;$('sKmAg').value=s.kmPerAgentie;$('sMax').value=s.maxDeplasari;$('sLMin').value=s.localMin;$('sLMax').value=s.localMax;$('sDMax').value=s.distantaMaxima||0;$('sWk').checked=s.weekend;$('sCirc').checked=s.circuite;$('sC7').value=s.formatC7||'luna';$('sTara').value=s.tara||'';$('sSarb').checked=!s.faraSarbatoriRO}
+async function saveSet(){
+  const s={...D.setari,kmPerAgentie:num($('sKmAg').value),maxDeplasari:Math.max(1,Math.min(11,parseInt($('sMax').value)||8)),localMin:num($('sLMin').value),localMax:num($('sLMax').value),distantaMaxima:num($('sDMax').value),weekend:$('sWk').checked,circuite:$('sCirc').checked,separatorZecimal:sep(),formatC7:$('sC7').value,tara:$('sTara').value.trim().toLowerCase(),faraSarbatoriRO:!$('sSarb').checked};
+  try{await api('/api/save/setari',s);await load();toast('Setari salvate')}catch(e){toast(e.message,1)}
+}
+
+// tema
+function tema(set){const l=set!==undefined?set:!document.body.classList.contains('light');document.body.classList.toggle('light',l);$('tema').textContent=l?'☾':'☀';try{localStorage.setItem('fp_tema',l?'light':'dark')}catch(e){}}
+try{tema(localStorage.getItem('fp_tema')==='light')}catch(e){}
+// init
+(function(){
+  const now=new Date(); const prev=new Date(now.getFullYear(),now.getMonth()-1,1);
+  $('gLuna').innerHTML=LUNI.map((l,i)=>`<option value="${i+1}">${l}</option>`).join('');
+  $('gLuna').value=prev.getMonth()+1; $('gAn').value=prev.getFullYear();
+  $('gMasina').onchange=()=>{onMasina();foi=[];renderPlan()};
+  $('gLuna').onchange=$('gAn').oninput=()=>{if(D.bonuri[key()]||!bonuri.some(x=>num(x.litri)>0)){loadBonuri()}updBon()};
+  load().then(()=>loadBonuri()).catch(e=>toast(e.message,1));
+  setInterval(()=>fetch('/api/ping').catch(()=>{}),5000); fetch('/api/ping');
+  window.addEventListener('pagehide',()=>navigator.sendBeacon('/api/bye'));
+})();
+</script>
+</body>
+</html>
